@@ -5,6 +5,8 @@ import pandas as pd
 
 def fetch_data(ticker: str, period: str = "6mo") -> pd.DataFrame:
     df = yf.download(ticker, period=period, auto_adjust=True, progress=False)
+    if isinstance(df.columns, pd.MultiIndex):
+        df.columns = df.columns.get_level_values(0)
     return df
 
 
@@ -29,12 +31,12 @@ def add_indicators(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def generate_signal(row) -> str:
-    rsi = row["RSI"]
-    sma20 = row["SMA20"]
-    sma50 = row["SMA50"]
-    close = row["Close"]
-    macd = row["MACD"]
-    signal = row["Signal"]
+    rsi = float(row["RSI"])
+    sma20 = float(row["SMA20"])
+    sma50 = float(row["SMA50"])
+    close = float(row["Close"])
+    macd = float(row["MACD"])
+    signal = float(row["Signal"])
 
     if rsi < 35 and close > sma20 and macd > signal:
         return "BUY"
